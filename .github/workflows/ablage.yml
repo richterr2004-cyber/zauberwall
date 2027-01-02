@@ -1,0 +1,23 @@
+# Legt die Sicherungen der Spielstände ab. Je Gerät eine verschlüsselte Datei im Zweig „stand“, die neue ersetzt die alte.
+# Passiert hier sechzig Tage lang gar nichts, schaltet GitHub den Zeitplan ab. Dann unter „Actions“ wieder einschalten.
+name: Sicherungen ablegen
+on:
+  schedule:
+    - cron: '23 1,5,9,13,17,21 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['helfer/**', '.github/workflows/ablage.yml']
+permissions:
+  contents: write
+concurrency:
+  group: ablage
+jobs:
+  ablage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Holen, prüfen, ablegen
+        shell: bash
+        run: bash helfer/ablauf.sh
